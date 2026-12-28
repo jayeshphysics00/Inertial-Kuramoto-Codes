@@ -492,8 +492,8 @@ int main()
     double dt = 0.01;
 
     // RK45 tolerances
-    const double atol = 1e-9;
-    const double rtol = 1e-9;
+    const double atol = 1e-10;
+    const double rtol = 1e-10;
 
     // Maximum/minimum allowed timestep
     const double dt_max = 0.02;
