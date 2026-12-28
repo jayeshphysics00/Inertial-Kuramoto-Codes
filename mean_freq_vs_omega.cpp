@@ -1,3 +1,39 @@
+/*
+ * kmi_avg_phase_velocity.cpp
+ *
+ * Kuramoto model with inertia (KMI), with phase lag and triadic
+ * (higher-order) interactions:
+ *
+ *   m * theta_i'' + D * theta_i' = omega_i
+ *       + K1 * r1      * sin(psi1 - theta_i - alpha)
+ *       + K2 * r1 * r2 * sin(psi2 - theta_i - alpha)
+ *
+ * where r_p * exp(i*psi_p) = (1/N) * sum_j exp(i*p*theta_j), p = 1, 2.
+ *
+ * Natural frequencies omega_i ~ N(0, sigma_omega^2).
+ *
+ * The program integrates the system with an adaptive Dormand-Prince 5(4)
+ * Runge-Kutta scheme and writes the average phase velocity <theta_dot_i>
+ * of every oscillator against its natural frequency omega_i, computed over
+ * the window [T_trans, T_total] from the unwrapped phases:
+ *
+ *   <theta_dot_i> = [theta_i(T_total) - theta_i(T_trans)] / (T_total - T_trans)
+ *
+ * Plotting <theta_dot_i> vs omega_i shows the frequency-locked clusters.
+ *
+ * Build:
+ *   g++ -O3 -march=native -std=c++17 -o kmi_avg_phase_velocity kmi_avg_phase_velocity.cpp
+ *
+ * Run:
+ *   ./kmi_avg_phase_velocity
+ *
+ * Output (tab-separated, sorted by omega):
+ *   avg_phase_velocity_vs_omega_k1_4.txt   columns: omega  <theta_dot>
+ *
+ * Edit the parameters in the PARAMETERS section (K1, K2, A, N, m, ...) and
+ * the output filename in main() before running a different case.
+ */
+
 #include <bits/stdc++.h>
 using namespace std;
 
@@ -9,8 +45,8 @@ const int N = 1000;
 const double m  = 4.0;
 const double D  = 1.0;
 
-const double K1 = 4.0;              // <-- change
-const double K2 = 4.0;              // <-- change
+const double K1 = 4.0;              // pairwise coupling
+const double K2 = 4.0;              // triadic coupling
 const double A  = M_PI / 6.0;       // phase lag alpha
 
 const double T_total = 1500.0;
@@ -20,7 +56,7 @@ const double T_trans = 1000.0;
 const double dt_initial = 0.01;
 const double dt_min     = 1e-7;
 const double dt_max     = 0.02;
-const double tolerance  = 1e-9;
+const double tolerance  = 1e-10;
 
 // Gaussian frequency distribution
 const double sigma_omega = 1.0;
