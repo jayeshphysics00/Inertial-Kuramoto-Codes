@@ -41,7 +41,7 @@ struct RunningStats {
 // Returns the ACTUAL accepted step h; dt is updated to the suggested next step.
 double rk45_step(int N, double& dt, double m, double K1, double K2, double A,
                  const vector<double>& omega, vector<double>& theta,
-                 vector<double>& v, double tol = 1e-10) {
+                 vector<double>& v, double tol = 1e-10) {            //absolute error tolerance:- 1e-10
     constexpr double dt_max = 0.01;
     constexpr double dt_min = 1e-6;
 
@@ -142,8 +142,8 @@ double rk45_step(int N, double& dt, double m, double K1, double K2, double A,
 
         double err=0.0;
         for(int i=0;i<N;i++) {
-            const double s1=tol+1e-12*max(abs(theta[i]),abs(th5[i]));
-            const double s2=tol+1e-12*max(abs(v[i]),abs(v5[i]));
+            const double s1=tol+1e-10*max(abs(theta[i]),abs(th5[i]));   // relative error tolerance:- 1e-10
+            const double s2=tol+1e-10*max(abs(v[i]),abs(v5[i]));
             err=max(err,abs(th5[i]-th4[i])/s1);
             err=max(err,abs(v5[i]-v4[i])/s2);
         }
@@ -211,7 +211,7 @@ int main() {
     const int nK=(int)llround((Kmax-Kmin)/dK);
     for(int j=0;j<=nK;j++) run_K(Kmin+j*dK,foutF,"FWD");
 
-    // Preserve the original backward initialization.
+    // Preserve the backward initialization where all the oscillators start from a fixed point (if you want a direct backward transition from the last forward stage, remove this part).
     const double frac_locked=1.0;
     const int N_locked=(int)(frac_locked*N);
     vector<int> idx(N); iota(idx.begin(),idx.end(),0); shuffle(idx.begin(),idx.end(),rng);
@@ -220,6 +220,8 @@ int main() {
         if(k<N_locked){theta[i]=2*M_PI;v[i]=0.0;}
         else{theta[i]=Up(rng);v[i]=0.0;}
     }
+
+    
     for(int j=0;j<=nK;j++) run_K(Kmax-j*dK,foutB,"BWD");
 
     cout<<"Simulation finished\n";
